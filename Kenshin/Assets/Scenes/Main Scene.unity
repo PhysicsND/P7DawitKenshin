@@ -5121,7 +5121,7 @@ MonoBehaviour:
   Height: 43
   player: {fileID: 1409702636}
   healthBar: {fileID: 423045083}
-  ui: {fileID: 0}
+  ui: {fileID: 695999053}
 --- !u!1001 &1079550563
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using TMPro;
 
-public class UI : MonoBehaviour, IPointerClickHandler
+public class UI : MonoBehaviour, IPointerClickHandler //This script is attached to a Tmp Text object that is a child of the UI Canvas. It handles showing the restart screen and respawning the player when clicked.
 {
     [SerializeField] private GameObject uiObject;
     [SerializeField] private GameObject HealthBar;
