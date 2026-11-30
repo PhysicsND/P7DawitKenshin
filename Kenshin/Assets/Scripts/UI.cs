@@ -13,8 +13,6 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
     [SerializeField] private string restartText = "Restart";
     // Drag an empty GameObject here to mark where the player respawns
     [SerializeField] private Transform respawnPoint;
-    // Used to refill the player's health on restart (optional)
-    [SerializeField] private HealthScript healthScript;
 
     private TMP_Text text;
     private bool isRestartMode = false;
@@ -57,22 +55,7 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
     {
         isRestartMode = false;
 
-        // Move the player to the respawn point
-        if (respawnPoint != null)
-        {
-            player.transform.SetPositionAndRotation(respawnPoint.position, respawnPoint.rotation);
-
-            // Clear any leftover velocity so the player doesn't keep falling/sliding
-            Rigidbody rb = player.GetComponent<Rigidbody>();
-            if (rb != null) rb.linearVelocity = Vector3.zero;
-            Rigidbody2D rb2D = player.GetComponent<Rigidbody2D>();
-            if (rb2D != null) rb2D.linearVelocity = Vector2.zero;
-        }
-
-        if (healthScript != null)
-            healthScript.SetHealth(healthScript.MaxHealth);
-
-        player.SetActive(true);
+        player.GetComponent<PlayerMovement>().Respawn(respawnPoint);
     }
 
     public void OnPointerClick(PointerEventData eventData)

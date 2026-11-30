@@ -66,5 +66,6 @@
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj",
     },
-    "dotnet.defaultSolution": "Kenshin.sln"
+    "dotnet.defaultSolution": "Kenshin.sln",
+    "workbench.externalBrowser": "chrome"
 }

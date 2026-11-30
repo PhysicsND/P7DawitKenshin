@@ -165,6 +165,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyPrefabs:
   - {fileID: 2927798148656187033, guid: 0f2b2d71ebc3b5447b2502b6a727c0ce, type: 3}
+  - {fileID: 2927798148656187033, guid: 9109f92da0554c9f8061a7b246b8f341, type: 3}
   spawnPoints:
   - {fileID: 1538623042}
   spawnDelay: 60

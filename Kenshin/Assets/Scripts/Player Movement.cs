@@ -132,6 +132,24 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
         velocity.y += gravity * Time.deltaTime;
          controller.Move(velocity * Time.deltaTime);
     }
+    public void Respawn(Transform respawnPoint)
+    {
+        CharacterController characterController = GetComponent<CharacterController>();
+        bool controllerWasEnabled = characterController.enabled;
+        characterController.enabled = false;
+
+        if (respawnPoint != null)
+            transform.SetPositionAndRotation(respawnPoint.position, respawnPoint.rotation);
+
+        velocity = Vector3.zero;
+        isGrounded = false;
+        jumpRequested = false;
+        ChangeHealth(MaxHealth - Health);
+
+        characterController.enabled = controllerWasEnabled;
+        gameObject.SetActive(true);
+    }
+
     // Adds healthChange to Health (use a negative number for damage)
     public void ChangeHealth(float healthChange)
     {
