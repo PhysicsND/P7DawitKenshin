@@ -21,17 +21,40 @@ public class Enemy : MonoBehaviour
     private CharacterController controller;
     private CharacterController playerController;
     private float nextAttackTime;
-    private float verticalSpeed;
+    private float lockedHeight;
 
     private void Awake()
     {
         ChangeHealth(0f);
         controller = GetComponent<CharacterController>();
+        controller.stepOffset = 0f;
         if (player == null)
             player = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
 
         if (player != null)
             playerController = player.GetComponent<CharacterController>();
+    }
+
+    private void Start()
+    {
+        // Place the capsule on the floor once before locking its height.
+        Bounds bounds = controller.bounds;
+        float groundDistance = float.PositiveInfinity;
+        foreach (RaycastHit hit in Physics.RaycastAll(bounds.center, Vector3.down,
+                     Mathf.Infinity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.distance < groundDistance && hit.normal.y > 0.5f &&
+                hit.collider.GetComponentInParent<PlayerMovement>() == null &&
+                hit.collider.GetComponentInParent<Enemy>() == null)
+                groundDistance = hit.distance;
+        }
+
+        Vector3 position = transform.position;
+        if (!float.IsPositiveInfinity(groundDistance))
+            position.y += bounds.extents.y - groundDistance;
+
+        transform.position = position;
+        lockedHeight = position.y;
     }
 
     public void ChangeHealth(float amount)
@@ -70,12 +93,16 @@ public class Enemy : MonoBehaviour
             }
         }
 
-        if (controller.isGrounded && verticalSpeed < 0f)
-            verticalSpeed = -2f;
+        if (movement != Vector3.zero)
+            controller.Move(movement * Time.deltaTime);
 
-        verticalSpeed += Physics.gravity.y * Time.deltaTime;
-        movement.y = verticalSpeed;
-        controller.Move(movement * Time.deltaTime);
+        // Collision resolution can lift a CharacterController even with horizontal input.
+        Vector3 position = transform.position;
+        if (position.y != lockedHeight)
+        {
+            position.y = lockedHeight;
+            transform.position = position;
+        }
     }
 
     private bool HasClearShot(Vector3 origin, Vector3 target)
