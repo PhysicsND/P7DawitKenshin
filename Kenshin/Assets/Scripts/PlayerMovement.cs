@@ -12,6 +12,10 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
     [SerializeField] private float rotationSpeed = 12f;
     [SerializeField] private float jumpHeight = 2f;
     [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private Sword sword;
+    [SerializeField] private Animator swordAnimator;
+    [SerializeField] private string punchSheetTrigger = "PunchSheet";
+    [SerializeField] private string swingTrigger = "Swing";
     
 
    [SerializeField] private Transform groundCheck;
@@ -20,6 +24,7 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
 
     private CharacterController controller;
     [SerializeField] private Transform cameraTransform;
+    private CameraFollow cameraFollow;
     private Vector3 velocity;
     private bool isGrounded;
     private bool jumpRequested;
@@ -35,15 +40,27 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
         {
             cameraTransform = Camera.main.transform;
         }
+        if (cameraTransform != null)
+            cameraFollow = cameraTransform.GetComponent<CameraFollow>();
+    }
+
+    private void OnDisable()
+    {
+        if (cameraFollow != null)
+            cameraFollow.EndMouseLook();
     }
 
     // Update is called once per frame
     void Update()
       {
+        bool useMouseLook = cameraFollow != null && cameraFollow.isActiveAndEnabled;
+        bool canSwing = !useMouseLook || cameraFollow.UpdateMouseLook();
+        if (useMouseLook)
+            transform.rotation = cameraFollow.FacingRotation;
 
         GroundCheck();
 
-        Movement();
+        Movement(useMouseLook);
        
         if (Input.GetButtonDown("Jump"))
         {
@@ -53,18 +70,41 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
 
         JumpAndGravity();
 
-        // TEST: H = take damage, J = heal (remove when real damage/healing exists)
-        if (Input.GetKeyDown(KeyCode.H))
-        {
-            ChangeHealth(-2f);
-            Debug.Log("Damaged! Health = " + Health);
-        }
-        if (Input.GetKeyDown(KeyCode.J))
-        {
-            ChangeHealth(2f);
-            Debug.Log("Healed! Health = " + Health);
-        }
+        if (canSwing && Input.GetMouseButtonDown(0))
+            SwingSword();
       }
+
+    public void SwingSword()
+    {
+        if (isActiveAndEnabled && sword != null && sword.TrySwing())
+            PlaySwingAnimation();
+    }
+
+    public void PlayPunchSheetAnimation()
+    {
+        PlaySwordAnimation(punchSheetTrigger);
+    }
+
+    public void PlaySwingAnimation()
+    {
+        PlaySwordAnimation(swingTrigger);
+    }
+
+    private void PlaySwordAnimation(string trigger)
+    {
+        if (swordAnimator == null || !swordAnimator.isActiveAndEnabled ||
+            swordAnimator.runtimeAnimatorController == null || string.IsNullOrEmpty(trigger))
+            return;
+
+        foreach (AnimatorControllerParameter parameter in swordAnimator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger && parameter.name == trigger)
+            {
+                swordAnimator.SetTrigger(parameter.nameHash);
+                return;
+            }
+        }
+    }
 
     private void GroundCheck()
     {
@@ -86,11 +126,18 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
         velocity.y = -2f;
       }
     }
-    private void Movement()
+    private void Movement(bool useMouseLook)
     {
         // Raw = WASD
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
+        if (useMouseLook)
+        {
+            Vector3 moveDirection = transform.right * horizontal + transform.forward * vertical;
+            controller.Move(Vector3.ClampMagnitude(moveDirection, 1f) * moveSpeed * Time.deltaTime);
+            return;
+        }
+
          Vector3 inputDirection = new Vector3(horizontal, 0f, vertical).normalized;
 
          if (inputDirection.magnitude >= 0.1f && cameraTransform != null)
@@ -159,4 +206,3 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
      healthBar.SetHealth(Health);
     }
 }
- 

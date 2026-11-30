@@ -10,19 +10,82 @@ public class CameraFollow : MonoBehaviour
     [SerializeField] private float smoothSpeed = 5f;
     [SerializeField] private bool followX = true;
     [SerializeField] private bool followY = true;
+    [SerializeField, Min(0f)] private float mouseSensitivity = 3f;
+
+    private float initialYaw;
+    private float initialPitch;
+    private float yaw;
+    private float pitch;
+    private Vector3 followPosition;
+    private bool mouseLookStarted;
+
+    public Quaternion FacingRotation => Quaternion.Euler(0f, yaw, 0f);
+
+    private void Awake()
+    {
+        initialYaw = yaw = transform.eulerAngles.y;
+        initialPitch = pitch = Mathf.DeltaAngle(0f, transform.eulerAngles.x);
+        followPosition = transform.position - cameraOffset;
+    }
+
+    public bool UpdateMouseLook()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            UnlockCursor();
+            return false;
+        }
+
+        if (!mouseLookStarted || Cursor.lockState != CursorLockMode.Locked)
+        {
+            if (!mouseLookStarted || Input.GetMouseButtonDown(0))
+            {
+                mouseLookStarted = true;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            return false;
+        }
+
+        yaw = Mathf.Repeat(yaw + Input.GetAxisRaw("Mouse X") * mouseSensitivity, 360f);
+        pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * mouseSensitivity, -25f, 70f);
+        return true;
+    }
+
+    public void EndMouseLook()
+    {
+        if (!mouseLookStarted)
+            return;
+
+        mouseLookStarted = false;
+        UnlockCursor();
+    }
+
+    private void OnDisable()
+    {
+        EndMouseLook();
+    }
+
+    private static void UnlockCursor()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
 
     private void LateUpdate()
     {
-        if (playerTransform == null) return;
+        if (playerTransform == null)
+            return;
 
-        // Calculate the base target position including our offset
-        float targetX = followX ? playerTransform.position.x + cameraOffset.x : transform.position.x;
-        float targetY = followY ? playerTransform.position.y + cameraOffset.y : transform.position.y;
-        float targetZ = playerTransform.position.z + cameraOffset.z; // Always follow Z
+        Vector3 targetPosition = playerTransform.position;
+        if (!followX)
+            targetPosition.x = followPosition.x;
+        if (!followY)
+            targetPosition.y = followPosition.y;
 
-        Vector3 targetPosition = new Vector3(targetX, targetY, targetZ);
-
-        // Smoothly interpolate from current camera position to target position
-        transform.position = Vector3.Lerp(transform.position, targetPosition, smoothSpeed * Time.deltaTime);
+        followPosition = Vector3.Lerp(followPosition, targetPosition, smoothSpeed * Time.deltaTime);
+        Quaternion orbit = FacingRotation * Quaternion.Euler(pitch - initialPitch, 0f, 0f) *
+                           Quaternion.Euler(0f, -initialYaw, 0f);
+        transform.SetPositionAndRotation(followPosition + orbit * cameraOffset, Quaternion.Euler(pitch, yaw, 0f));
     }
 }

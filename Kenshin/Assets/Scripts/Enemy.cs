@@ -10,7 +10,9 @@ public class Enemy : MonoBehaviour
     [SerializeField, Min(0f)] private float moveSpeed = 3f;
     [SerializeField, Min(0.1f)] private float attackRange = 2f;
     [SerializeField, Min(0.01f)] private float attackInterval = 1f;
-    [SerializeField, Min(0f)] private float damage = 2f;
+    [Min(0f)] public float damage = 2f;
+    [Min(0f)] public float Health = 10f;
+    [Min(0f)] public float MaxHealth = 10f;
     [SerializeField] private EnemyProjectile projectilePrefab;
     [SerializeField] private Transform muzzle;
     [SerializeField] private Animator animator;
@@ -23,12 +25,23 @@ public class Enemy : MonoBehaviour
 
     private void Awake()
     {
+        ChangeHealth(0f);
         controller = GetComponent<CharacterController>();
         if (player == null)
             player = FindFirstObjectByType<PlayerMovement>(FindObjectsInactive.Include);
 
         if (player != null)
             playerController = player.GetComponent<CharacterController>();
+    }
+
+    public void ChangeHealth(float amount)
+    {
+        Health = Mathf.Clamp(Health + amount, 0f, MaxHealth);
+        if (Health <= 0f)
+        {
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
     }
 
     private void Update()

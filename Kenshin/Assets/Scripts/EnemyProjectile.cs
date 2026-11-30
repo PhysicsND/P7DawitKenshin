@@ -7,7 +7,7 @@ public class EnemyProjectile : MonoBehaviour
 
     private PlayerMovement player;
     private Transform owner;
-    private float damage;
+    [Min(0f)] public float damage;
 
     public void Initialize(PlayerMovement target, Transform shooter, float attackDamage)
     {
