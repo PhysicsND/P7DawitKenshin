@@ -13,6 +13,8 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private GameObject bossPrefab;
     [SerializeField] private GameObject bossSpawnPoint;
+    [SerializeField] private GameObject lightningVfxPrefab;
+    [SerializeField, Min(0.1f)] private float spawnHeightAboveFloor = 1f;
 
     public float spawnDelay = 60f; // seconds after an enemy dies before the next one spawns
 
@@ -36,7 +38,9 @@ public class GameManager : MonoBehaviour
         if (playerSword == null && playerMovement != null)
             playerSword = playerMovement.GetComponentInChildren<Sword>(true);
 
+        ValidateSpawnPointHeights();
         SpawnEnemy();
+        SpawnBoss();
         timer = spawnDelay;
     }
 
@@ -135,11 +139,55 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        activeBoss = Instantiate(bossPrefab, bossSpawnPoint.transform.position, bossSpawnPoint.transform.rotation);
+        UnityEngine.Object spawnedBoss = UnityEngine.Object.Instantiate(
+            (UnityEngine.Object)bossPrefab,
+            bossSpawnPoint.transform.position,
+            bossSpawnPoint.transform.rotation);
+        activeBoss = spawnedBoss as GameObject;
+        if (activeBoss == null && spawnedBoss is Component bossComponent)
+            activeBoss = bossComponent.transform.root.gameObject;
+        if (activeBoss == null)
+        {
+            Debug.LogError("GameManager: boss asset '" + bossPrefab.name + "' instantiated as " +
+                           spawnedBoss.GetType().Name + ", not a GameObject.");
+            Destroy(spawnedBoss);
+            return;
+        }
+
         activeEnemies.Add(activeBoss);
         activeEnemyNames.Add(activeBoss.name);
+        BossController bossController = activeBoss.GetComponent<BossController>();
+        if (bossController == null)
+            bossController = activeBoss.AddComponent<BossController>();
+        bossController.Initialize(playerMovement, lightningVfxPrefab);
         Debug.Log("Spawned boss " + bossPrefab.name + " at " + bossSpawnPoint.name);
         SetStatusText("Boss spawned: " + bossPrefab.name + ".");
+    }
+
+    private void ValidateSpawnPointHeights()
+    {
+        GameObject floor = GameObject.Find("Floor_Flat");
+        if (floor == null)
+        {
+            Debug.LogWarning("GameManager: Floor_Flat was not found; spawn point heights were not adjusted.");
+            return;
+        }
+
+        float minimumY = floor.transform.position.y + spawnHeightAboveFloor;
+        foreach (GameObject point in spawnPoints)
+            RaiseSpawnPointAboveFloor(point, minimumY);
+        RaiseSpawnPointAboveFloor(bossSpawnPoint, minimumY);
+    }
+
+    private static void RaiseSpawnPointAboveFloor(GameObject point, float minimumY)
+    {
+        if (point == null || point.transform.position.y >= minimumY)
+            return;
+
+        Vector3 position = point.transform.position;
+        position.y = minimumY;
+        point.transform.position = position;
+        Debug.LogWarning("Raised spawn point " + point.name + " above Floor_Flat to Y=" + minimumY + ".");
     }
 
     // TEST: hook this to a UI Button's OnClick, or press K

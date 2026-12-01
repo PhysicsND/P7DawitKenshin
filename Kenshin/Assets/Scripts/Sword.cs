@@ -21,11 +21,19 @@ public class Sword : MonoBehaviour
             transform.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
         var damagedEnemies = new HashSet<Enemy>();
+        var damagedBosses = new HashSet<BossController>();
         foreach (Collider hit in hits)
         {
             Enemy enemy = hit.GetComponentInParent<Enemy>();
             if (enemy != null && enemy.isActiveAndEnabled && damagedEnemies.Add(enemy))
+            {
                 enemy.ChangeHealth(-Mathf.Max(0f, damage));
+                continue;
+            }
+
+            BossController boss = hit.GetComponentInParent<BossController>();
+            if (boss != null && boss.isActiveAndEnabled && damagedBosses.Add(boss))
+                boss.ChangeHealth(-Mathf.Max(0f, damage));
         }
 
         return true;
