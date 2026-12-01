@@ -168,10 +168,16 @@ MonoBehaviour:
   - {fileID: 2927798148656187033, guid: 9109f92da0554c9f8061a7b246b8f341, type: 3}
   spawnPoints:
   - {fileID: 1538623042}
+  - {fileID: 1857518349}
+  bossPrefab: {fileID: 100100000, guid: 2754b2470255e6845bf667d54956bc73, type: 3}
+  bossSpawnPoint: {fileID: 1938475621}
   spawnDelay: 60
   destroyEnemyKey: 107
   skipTimerKey: 116
   timerText: {fileID: 1919581506}
+  playerMovement: {fileID: 0}
+  playerSword: {fileID: 0}
+  damageIncreasePerKill: 1
 --- !u!1 &14545784
 GameObject:
   m_ObjectHideFlags: 0
@@ -8872,7 +8878,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1919581505
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9168,6 +9174,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 91ad7bf144749b04ab484a680630a040, type: 3}
+--- !u!1 &1938475621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1938475622}
+  m_Layer: 0
+  m_Name: Boss Spawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 5132851093641282708, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1938475622
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1938475621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -30.12, y: 0, z: 100.57}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1942480307
 GameObject:
   m_ObjectHideFlags: 0
@@ -9848,3 +9885,4 @@ SceneRoots:
   - {fileID: 441706704}
   - {fileID: 788541873}
   - {fileID: 2020135708}
+  - {fileID: 1938475622}

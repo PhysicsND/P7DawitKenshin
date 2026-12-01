@@ -28,6 +28,7 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
     private Vector3 velocity;
     private bool isGrounded;
     private bool jumpRequested;
+    public event System.Action PauseRequested;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -53,6 +54,12 @@ public class PlayerMovement : MonoBehaviour // Not just a movement script.
     // Update is called once per frame
     void Update()
       {
+        if (Input.GetKeyDown(KeyCode.Escape) && PauseRequested != null)
+        {
+            PauseRequested.Invoke();
+            return;
+        }
+
         bool useMouseLook = cameraFollow != null && cameraFollow.isActiveAndEnabled;
         bool canSwing = !useMouseLook || cameraFollow.UpdateMouseLook();
         if (useMouseLook)

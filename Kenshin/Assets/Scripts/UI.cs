@@ -15,7 +15,11 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
     [SerializeField] private Transform respawnPoint;
 
     private TMP_Text text;
+    private PlayerMovement playerMovement;
     private bool isRestartMode = false;
+    private bool isPaused;
+    private float previousTimeScale;
+    private string startText;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -25,10 +29,46 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
 
         // Text on the same object this script is attached to (or a child of it)
         text = GetComponentInChildren<TMP_Text>();
+        if (text != null)
+            startText = text.text;
 
+        playerMovement = player.GetComponent<PlayerMovement>();
+        playerMovement.PauseRequested += ShowPause;
         HealthBar.SetActive(false);
         InGameUI.SetActive(false);
-        player.GetComponent<PlayerMovement>().enabled = false;
+        playerMovement.enabled = false;
+    }
+
+    private void ShowPause()
+    {
+        if (isPaused || isRestartMode || uiObject == null)
+            return;
+
+        isPaused = true;
+        previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        playerMovement.enabled = false;
+        if (text != null)
+            text.text = "Unpause";
+        uiObject.SetActive(true);
+    }
+
+    private void EndPause()
+    {
+        if (!isPaused)
+            return;
+
+        Time.timeScale = previousTimeScale;
+        isPaused = false;
+        if (text != null)
+            text.text = startText;
+    }
+
+    private void OnDestroy()
+    {
+        if (playerMovement != null)
+            playerMovement.PauseRequested -= ShowPause;
+        EndPause();
     }
 
     // Called by HealthScript when the player dies.
@@ -36,6 +76,7 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
     public void ShowRestart()
     {
         if (isRestartMode) return;
+        EndPause();
         isRestartMode = true;
 
         if (text == null)
@@ -55,12 +96,12 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
     {
         isRestartMode = false;
 
-        player.GetComponent<PlayerMovement>().Respawn(respawnPoint);
+        playerMovement.Respawn(respawnPoint);
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        Debug.Log("UI Clicked");
+        EndPause();
 
         if (isRestartMode)
         {
@@ -75,6 +116,6 @@ public class UI : MonoBehaviour, IPointerClickHandler //This script is attached 
         }
         // Movement is only allowed while both the in-game UI and the health bar are visible
         bool gameplayUIVisible = InGameUI.activeSelf && HealthBar.activeSelf;
-        player.GetComponent<PlayerMovement>().enabled = gameplayUIVisible;
+        playerMovement.enabled = gameplayUIVisible;
     }
 }

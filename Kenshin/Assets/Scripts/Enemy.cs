@@ -69,6 +69,9 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f)
+            return;
+
         Vector3 movement = Vector3.zero;
         if (player != null && player.isActiveAndEnabled)
         {
