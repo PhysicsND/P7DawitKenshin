@@ -128,10 +128,7 @@ public class GameManager : MonoBehaviour
     public void SpawnBoss()
     {
         if (activeBoss != null)
-        {
-            Debug.Log("GameManager: a boss is already active.");
             return;
-        }
 
         if (bossPrefab == null || bossSpawnPoint == null)
         {
