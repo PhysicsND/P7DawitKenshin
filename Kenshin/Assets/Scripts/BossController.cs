@@ -5,6 +5,7 @@ public class BossController : MonoBehaviour
 {
     [SerializeField, Min(1f)] private float maxHealth = 100f;
     [SerializeField, Min(0.5f)] private float attackCooldown = 7f;
+    [SerializeField, Min(1f)] private float attackRange = 60f;
     [SerializeField, Min(1f)] private float rainDuration = 5f;
     [SerializeField, Min(1f)] private float rainRadius = 5f;
     [SerializeField, Min(1f)] private float cloudHeight = 7f;
@@ -82,7 +83,7 @@ public class BossController : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(attackCooldown);
-            if (targetPlayer == null || !targetPlayer.isActiveAndEnabled)
+            if (!IsPlayerInAttackRange())
                 continue;
 
             if (useLightningNext)
@@ -92,6 +93,14 @@ public class BossController : MonoBehaviour
 
             useLightningNext = !useLightningNext;
         }
+    }
+
+    private bool IsPlayerInAttackRange()
+    {
+        if (targetPlayer == null || !targetPlayer.isActiveAndEnabled)
+            return false;
+
+        return (targetPlayer.transform.position - transform.position).sqrMagnitude <= attackRange * attackRange;
     }
 
     private void LightningAttack()
@@ -137,10 +146,10 @@ public class BossController : MonoBehaviour
         Debug.Log("Boss rain attack started; droplets deal " + rainDamagePerSecond + " damage per second.");
 
         float elapsed = 0f;
-        while (elapsed < rainDuration && targetPlayer != null && targetPlayer.isActiveAndEnabled)
+        while (elapsed < rainDuration && IsPlayerInAttackRange())
         {
             yield return new WaitForSeconds(1f);
-            if (targetPlayer != null && targetPlayer.isActiveAndEnabled)
+            if (IsPlayerInAttackRange())
                 targetPlayer.ChangeHealth(-rainDamagePerSecond);
             elapsed += 1f;
         }
