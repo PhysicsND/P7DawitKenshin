@@ -1,3 +1,11 @@
+# Unity .gitignore Template
+# Source: https://github.com/github/gitignore/blob/main/Unity.gitignore
+# Last synced: 2026-07-02
+# License: CC0-1.0
+#
+# This template is maintained from the github/gitignore repository
+# and distributed under Creative Commons Zero v1.0 Universal license.
+
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
@@ -6,13 +14,13 @@
 # See: https://github.com/github/gitignore/tree/main/Global
 #
 .utmp/
-[Ll]ibrary/
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Ll]ogs/
-[Uu]ser[Ss]ettings/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
 *.log
 
 # By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
@@ -101,9 +109,6 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
-
-# UI Toolkit auto generated files
-/UIElementsSchema/
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
